@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dice Throne Duo Tracker - Final Stable Press</title>
+    
+    <style>
+        /* Define the main orange color once for reuse */
+        :root {
+            --dice-throne-orange: #ff8c00;
+            --dice-throne-light-fill: rgba(255, 140, 0, 0.1); 
+        }
+
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #000000; 
+            margin: 0;
+            user-select: none;
+            overflow: hidden; 
+        }
+
+        .main-duo-container {
+            height: 100vh;
+            width: 300px;
+            display: flex;
+            flex-direction: column; 
+            justify-content: space-between;
+            background: #111111;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            padding: 10px 0;
+            color: #ffffff;
+        }
+
+        .tracker-section {
+            display: flex;
+            flex-direction: column;
+            padding: 10px 30px;
+            align-items: center; 
+        }
+        
+        /* ---------------------------------------------------------------- */
+        /* PLAYER 2 INVERSION STYLES */
+        /* ---------------------------------------------------------------- */
+        
+        .player2 .controls {
+            flex-direction: row-reverse;
+        }
+
+        .player2 .player-title,
+        .player2 .label,
+        .player2 .value,
+        .player2 .btn,
+        .player2 .floating-change {
+            transform: rotate(180deg);
+        }
+        
+        .player2 .floating-change {
+            transform: translate(-50%, 0) rotate(180deg); 
+            transition: opacity 0.5s ease-out 2s, transform 2.5s ease-out; 
+        }
+        
+        .player2 .animate-out {
+            transform: translate(-50%, 150%) rotate(180deg); 
+        }
+        
+        /* ---------------------------------------------------------------- */
+        /* LABEL AND HIERARCHY STYLES */
+        /* ---------------------------------------------------------------- */
+        .player-title {
+            font-size: 1.2em;
+            color: var(--dice-throne-orange); 
+            margin-bottom: 10px;
+            text-align: center; 
+            width: 100%;
+        }
+
+        .label {
+            margin-bottom: 0;
+            font-size: 0.8em; 
+            color: #aaaaaa; 
+            font-weight: normal; 
+            align-self: center;
+        }
+        
+        /* ---------------------------------------------------------------- */
+        /* CONTROLS AND SPACING */
+        /* ---------------------------------------------------------------- */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative; 
+            width: 100%;
+            max-width: 250px;
+            margin-top: 25px; 
+            margin-bottom: 15px; 
+            flex-direction: row;
+            align-self: center; 
+        }
+
+        /* BUTTON STYLING (Default State) */
+        .btn {
+            padding: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            background-color: var(--dice-throne-light-fill); 
+            border: 2px solid var(--dice-throne-orange); 
+            border-radius: 50%; 
+            transition: background-color 0.2s, color 0.2s;
+            font-weight: bold;
+            color: var(--dice-throne-orange); 
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            z-index: 30; 
+            pointer-events: all;
+            
+            /* Remove default focus/tap highlight */
+            outline: none; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        /* Hover State (Kept as desired) */
+        .btn:hover {
+            background-color: var(--dice-throne-orange); 
+            color: #111111; 
+        }
+        
+        /* FIXED: Active State (When button is pressed) 
+           Force it to the desired default state, overriding any browser defaults. */
+        .btn:active, .btn:focus {
+            background-color: var(--dice-throne-light-fill);
+            color: var(--dice-throne-orange);
+            border: 2px solid var(--dice-throne-orange);
+            outline: none;
+        }
+        
+        /* Ensure the hover state is not visually sticky after active state */
+        .btn:active:hover {
+            background-color: var(--dice-throne-orange);
+            color: #111111;
+        }
+        
+
+        .value {
+            font-size: 60px;
+            font-weight: 900;
+            color: #FFD700; 
+            min-width: 80px;
+            text-align: center;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+            margin: 10px 0;
+            width: 90%;
+            align-self: center;
+        }
+
+        .small-controls .value { 
+            font-size: 40px; 
+            color: #00BFFF; 
+        } 
+        .small-controls .btn { 
+            padding: 10px; 
+            font-size: 18px; 
+        }
+        
+        /* Floating Indicator Styles */
+        .floating-change {
+            position: absolute;
+            top: -70%; 
+            left: 50%;
+            transform: translate(-50%, 0); 
+            pointer-events: none;
+            font-size: 30px; 
+            font-weight: 900;
+            opacity: 1;
+            transition: opacity 0.5s ease-out 2s, transform 2.5s ease-out; 
+            z-index: 20; 
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5); 
+        }
+
+        .animate-out {
+            opacity: 0;
+            transform: translate(-50%, -150%);
+        }
+        
+        .hp-damage { color: #FF4500; } 
+        .hp-heal { color: #32CD32; }  
+        .cp-change { color: #FFFF00; } 
+
+    </style>
+</head>
+<body>
+
+    <div class="main-duo-container">
+        
+        <div class="tracker-section player2">
+            
+            <div class="stat-group cp">
+                <h2 class="label">CP</h2>
+                <div class="controls small-controls p2-cp-controls">
+                    <button class="btn minus small-btn" onclick="processChange('p2-cp-value', -1, 'p2-cp')">-</button>
+                    <span class="value small-value" id="p2-cp-value" data-current-total="0">2</span>
+                    <button class="btn plus small-btn" onclick="processChange('p2-cp-value', 1, 'p2-cp')">+</button>
+                </div>
+            </div>
+
+            <div class="stat-group health">
+                <h2 class="label">Health</h2>
+                <div class="controls p2-hp-controls">
+                    <button class="btn minus" onclick="processChange('p2-hp-value', -1, 'p2-hp')">-</button>
+                    <span class="value" id="p2-hp-value" data-current-total="0">50</span> 
+                    <button class="btn plus" onclick="processChange('p2-hp-value', 1, 'p2-hp')">+</button>
+                </div>
+            </div>
+            
+            <h2 class="player-title">PLAYER TWO</h2>
+            
+        </div>
+        
+        <hr>
+
+        <div class="tracker-section player1">
+            
+            <h2 class="player-title">PLAYER ONE</h2>
+            
+            <div class="stat-group health">
+                <h2 class="label">Health</h2>
+                <div class="controls p1-hp-controls">
+                    <button class="btn minus" onclick="processChange('p1-hp-value', -1, 'p1-hp')">-</button>
+                    <span class="value" id="p1-hp-value" data-current-total="0">50</span> 
+                    <button class="btn plus" onclick="processChange('p1-hp-value', 1, 'p1-hp')">+</button>
+                </div>
+            </div>
+
+            <div class="stat-group cp">
+                <h2 class="label">CP</h2>
+                <div class="controls small-controls p1-cp-controls">
+                    <button class="btn minus small-btn" onclick="processChange('p1-cp-value', -1, 'p1-cp')">-</button>
+                    <span class="value small-value" id="p1-cp-value" data-current-total="0">2</span>
+                    <button class="btn plus small-btn" onclick="processChange('p1-cp-value', 1, 'p1-cp')">+</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        
+        let hp1Timer = null;
+        let cp1Timer = null;
+        let hp2Timer = null;
+        let cp2Timer = null;
+        const FADE_DELAY_MS = 2000;
+        const FADE_DURATION_MS = 500;
+        
+        
+        function processChange(elementId, change, type) {
+            
+            // --- 1. Update the Main Value (HP/CP) ---
+            const mainValueElement = document.getElementById(elementId);
+            let currentValue = parseInt(mainValueElement.textContent);
+            currentValue += change;
+            if (currentValue < 0) {
+                currentValue = 0;
+            }
+            mainValueElement.textContent = currentValue;
+            
+            // --- 2. Track the Temporary Cumulative Change ---
+            let currentTotal = parseInt(mainValueElement.getAttribute('data-current-total')) || 0;
+            currentTotal += change;
+            mainValueElement.setAttribute('data-current-total', currentTotal);
+            
+            // --- 3. Manage the Floating Indicator ---
+            const sessionId = 'floating-change-' + elementId; 
+            
+            // Clear the existing timer
+            let timer;
+            if (elementId === 'p1-hp-value') { clearTimeout(hp1Timer); timer = hp1Timer; }
+            else if (elementId === 'p1-cp-value') { clearTimeout(cp1Timer); timer = cp1Timer; }
+            else if (elementId === 'p2-hp-value') { clearTimeout(hp2Timer); timer = hp2Timer; }
+            else if (elementId === 'p2-cp-value') { clearTimeout(cp2Timer); timer = cp2Timer; }
+            
+            let indicator = document.getElementById(sessionId);
+
+            if (!indicator) {
+                // If no indicator exists, create a NEW one
+                indicator = document.createElement('span');
+                indicator.id = sessionId;
+                indicator.classList.add('floating-change');
+                
+                // Apply color class based on the 'type' string (e.g., 'p1-hp', 'p2-cp')
+                if (type.includes('hp')) {
+                    indicator.classList.add(change > 0 ? 'hp-heal' : 'hp-damage');
+                } else if (type.includes('cp')) {
+                    indicator.classList.add('cp-change');
+                }
+                
+                // Append to the correct controls container
+                const controlsClass = elementId.replace('-value', '-controls');
+                const controlsContainer = document.querySelector(`.${controlsClass}`);
+                controlsContainer.appendChild(indicator);
+            }
+            
+            // Update the indicator's visual text
+            const formattedTotal = currentTotal > 0 ? `+${currentTotal}` : currentTotal;
+            indicator.textContent = formattedTotal;
+            
+            // --- 4. Set the new timer for removal ---
+            
+            const newTimer = setTimeout(() => {
+                // 4a. Start the fade animation
+                indicator.classList.add('animate-out');
+                
+                // 4b. Remove the element entirely after animation completes
+                setTimeout(() => {
+                    indicator.remove();
+                    // Reset the temporary total tracker when the element is removed
+                    mainValueElement.setAttribute('data-current-total', 0);
+                }, FADE_DURATION_MS); 
+                
+            }, FADE_DELAY_MS); 
+            
+            // Store the new timer ID
+            if (elementId === 'p1-hp-value') hp1Timer = newTimer;
+            else if (elementId === 'p1-cp-value') cp1Timer = newTimer;
+            else if (elementId === 'p2-hp-value') hp2Timer = newTimer;
+            else if (elementId === 'p2-cp-value') cp2Timer = newTimer;
+        }
+        
+        // Initialize data attributes on load
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('p1-hp-value').setAttribute('data-current-total', 0);
+            document.getElementById('p1-cp-value').setAttribute('data-current-total', 0);
+            document.getElementById('p2-hp-value').setAttribute('data-current-total', 0);
+            document.getElementById('p2-cp-value').setAttribute('data-current-total', 0);
+        });
+    </script>
+</body>
+</html>
